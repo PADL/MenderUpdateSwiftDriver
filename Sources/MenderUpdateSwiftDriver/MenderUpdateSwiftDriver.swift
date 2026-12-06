@@ -317,7 +317,7 @@ public struct MenderUpdateSwiftDriver: Sendable {
   private func _execute(
     command: Command,
     stoppingBefore state: State? = nil,
-    progressCallback: (@Sendable (Int) -> ())? = nil
+    progressCallback: (@Sendable (Int) async -> ())? = nil
   ) async throws -> [String] {
     let arguments = _menderUpdateArguments(command: command, stoppingBefore: state)
 
@@ -336,7 +336,7 @@ public struct MenderUpdateSwiftDriver: Sendable {
         guard !line.isEmpty else { continue }
 
         if line.last == "%", let progress = Int(line.dropLast()) {
-          progressCallback?(progress)
+          await progressCallback?(progress)
         } else if let logMessage = MenderUpdateError.LogMessage(parsing: line) {
           if let _logger { logMessage._log(with: _logger) }
           logMessages.append(logMessage)
@@ -379,7 +379,7 @@ public struct MenderUpdateSwiftDriver: Sendable {
   public func install(
     url: URL,
     stoppingBefore state: State? = nil,
-    progressCallback: (@Sendable (Int) -> ())? = nil
+    progressCallback: (@Sendable (Int) async -> ())? = nil
   ) async throws {
     try await _execute(
       command: .install(url),
